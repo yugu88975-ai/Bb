@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SYSTEM TOOLKIT - MATRIX VIEW</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #000000;
+    font-family: 'Arial', 'Segoe UI', sans-serif;
+    color: #00ff99;
+    overflow-y: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+
+  /* === LOGIN SCREEN === */
+  .login-screen {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.95);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+    color: #00ff88;
+    text-shadow: 0 0 12px #00ff77;
+    backdrop-filter: blur(5px);
+  }
+
+  .login-box {
+    border: 2px solid #00ff77;
+    border-radius: 12px;
+    padding: 45px 55px;
+    text-align: center;
+    background: rgba(0,0,0,0.85);
+    box-shadow: 0 0 30px #00ff77;
+    animation: loginSlideIn 1s ease-out;
+  }
+
+  @keyframes loginSlideIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .login-box h2 {
+    font-size: 32px;
+    margin-bottom: 25px;
+    color: #00ff77;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  input {
+    padding: 12px 18px;
+    border: 1.5px solid #00ff77;
+    border-radius: 8px;
+    background: #000000;
+    color: #00ff77;
+    font-size: 18px;
+    text-align: center;
+    width: 240px;
+    outline: none;
+    box-shadow: 0 0 12px #002200 inset;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  input:focus {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px #00ff77;
+  }
+
+  .login-btn {
+    margin-top: 25px;
+    background: linear-gradient(90deg, #00ff77, #00ffaa);
+    border: none;
+    color: #000;
+    font-weight: 800;
+    border-radius: 8px;
+    padding: 12px 30px;
+    cursor: pointer;
+    box-shadow: 0 0 25px #00ff77;
+    transition: all 0.3s ease;
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+  .login-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 35px #00ffaa;
+  }
+
+  .error {
+    margin-top: 12px;
+    color: #ff0000;
+    display: none;
+    text-shadow: 0 0 12px #ff0000;
+    font-weight: 600;
+    animation: shake 0.5s ease-in-out;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  /* === MAIN CONTAINER === */
+  .container {
+    display: none;
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 70px 15px 130px 15px;
+    max-width: 850px;
+    margin: auto;
+    animation: pageSlideIn 1s ease-out;
+  }
+
+  @keyframes pageSlideIn {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  h1 {
+    font-weight: 800;
+    font-size: 42px;
+    color: #00ff77;
+    text-shadow: 0 0 18px #00ff77, 0 0 30px #00cc66;
+    margin-bottom: 50px;
+    letter-spacing: 1.5px;
+    line-height: 1.2;
+    padding: 0 15px;
+    animation: titleGlow 2s ease-in-out infinite;
+  }
+
+  @keyframes titleGlow {
+    0%, 100% { text-shadow: 0 0 18px #00ff77, 0 0 30px #00cc66; }
+    50% { text-shadow: 0 0 25px #00ffaa, 0 0 40px #00ff88; }
+  }
+
+  /* Perfect Title Size - Fixed and Balanced */
+  .title {
+    font-size: 22px;
+    margin-top: 35px;
+    text-shadow: 0 0 12px currentColor;
+    font-weight: 600;
+    animation: colorChangeHD 2.5s ease-in-out infinite, slideInFromLeft 0.8s ease-out;
+    letter-spacing: 0.8px;
+    padding: 6px 0;
+    line-height: 1.3;
+    opacity: 0;
+    animation-fill-mode: forwards;
+  }
+
+  @keyframes slideInFromLeft {
+    0% { opacity: 0; transform: translateX(-50px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes colorChangeHD {
+    0% { color: #ff3333; text-shadow: 0 0 15px #ff3333; }
+    25% { color: #33ff33; text-shadow: 0 0 15px #33ff33; }
+    50% { color: #ffff33; text-shadow: 0 0 15px #ffff33; }
+    75% { color: #33ffff; text-shadow: 0 0 15px #33ffff; }
+    100% { color: #ff3333; text-shadow: 0 0 15px #ff3333; }
+  }
+
+  .link-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    animation: slideInFromRight 0.8s ease-out;
+    opacity: 0;
+    animation-fill-mode: forwards;
+  }
+
+  @keyframes slideInFromRight {
+    0% { opacity: 0; transform: translateX(50px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+
+  .link-text {
+    padding: 11px 18px;
+    border-radius: 10px;
+    border: 1.5px solid #00ff99;
+    color: #00ff99;
+    background: rgba(0, 255, 100, 0.1);
+    font-size: 15px;
+    user-select: text;
+    word-break: break-all;
+    max-width: 450px;
+    box-shadow: 0 0 12px #003300 inset;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    line-height: 1.4;
+    transition: all 0.3s ease;
+  }
+
+  .link-text:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 20px #00ff77 inset;
+  }
+
+  .copy-btn {
+    background: linear-gradient(90deg, #00ff77, #00ffaa);
+    border: none;
+    color: #000;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 9px 16px;
+    cursor: pointer;
+    box-shadow: 0 0 18px #00ff77;
+    transition: all 0.3s ease;
+    font-size: 13px;
+    letter-spacing: 0.8px;
+  }
+
+  .copy-btn:hover {
+    transform: scale(1.06);
+    box-shadow: 0 0 28px #00ffaa;
+  }
+
+  footer {
+    margin-top: 70px;
+    color: #00ffaa;
+    font-size: 15px;
+    text-shadow: 0 0 15px #00cc66;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    animation: fadeInUp 1s ease-out 0.5s both;
+  }
+
+  @keyframes fadeInUp {
+    0% { opacity: 0; transform: translateY(30px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 35px;
+    right: 35px;
+    background: rgba(0, 0, 0, 0.9);
+    color: #00ff77;
+    padding: 12px 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 25px #00ff77;
+    opacity: 0;
+    transform: translateY(25px);
+    transition: all 0.4s ease;
+    z-index: 9999;
+    font-weight: 600;
+    border: 1px solid #00ff77;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .update-line {
+    margin-top: 75px;
+    font-size: 18px;
+    color: #00ff88;
+    text-shadow: 0 0 18px #00ff77;
+    animation: glowHD 1.8s ease-in-out infinite, fadeInUp 1s ease-out 0.8s both;
+  }
+  @keyframes glowHD {
+    0% { text-shadow: 0 0 12px #00ff77; opacity: 0.8; }
+    50% { text-shadow: 0 0 35px #00ffaa, 0 0 45px #00ffaa; opacity: 1; }
+    100% { text-shadow: 0 0 12px #00ff77; opacity: 0.8; }
+  }
+
+  /* Smooth scrolling for all elements */
+  * {
+    scroll-behavior: smooth;
+  }
+
+  /* Better scrollbar for webkit browsers */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #000000;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #00ff77;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #00ffaa;
+    transform: scale(1.1);
+  }
+
+  /* Staggered animations for titles and links */
+  .title:nth-child(1) { animation-delay: 0.1s; }
+  .title:nth-child(2) { animation-delay: 0.2s; }
+  .title:nth-child(3) { animation-delay: 0.3s; }
+  .title:nth-child(4) { animation-delay: 0.4s; }
+  .title:nth-child(5) { animation-delay: 0.5s; }
+  .title:nth-child(6) { animation-delay: 0.6s; }
+  .title:nth-child(7) { animation-delay: 0.7s; }
+  .title:nth-child(8) { animation-delay: 0.8s; }
+  .title:nth-child(9) { animation-delay: 0.9s; }
+  .title:nth-child(10) { animation-delay: 1.0s; }
+  .title:nth-child(11) { animation-delay: 1.1s; }
+  .title:nth-child(12) { animation-delay: 1.2s; }
+  .title:nth-child(13) { animation-delay: 1.3s; }
+  .title:nth-child(14) { animation-delay: 1.4s; }
+  .title:nth-child(15) { animation-delay: 1.5s; }
+  .title:nth-child(16) { animation-delay: 1.6s; }
+  .title:nth-child(17) { animation-delay: 1.7s; }
+  .title:nth-child(18) { animation-delay: 1.8s; }
+  .title:nth-child(19) { animation-delay: 1.9s; }
+  .title:nth-child(20) { animation-delay: 2.0s; }
+
+  .link-row:nth-child(2) { animation-delay: 0.15s; }
+  .link-row:nth-child(4) { animation-delay: 0.25s; }
+  .link-row:nth-child(6) { animation-delay: 0.35s; }
+  .link-row:nth-child(8) { animation-delay: 0.45s; }
+  .link-row:nth-child(10) { animation-delay: 0.55s; }
+  .link-row:nth-child(12) { animation-delay: 0.65s; }
+  .link-row:nth-child(14) { animation-delay: 0.75s; }
+  .link-row:nth-child(16) { animation-delay: 0.85s; }
+  .link-row:nth-child(18) { animation-delay: 0.95s; }
+  .link-row:nth-child(20) { animation-delay: 1.05s; }
+  .link-row:nth-child(22) { animation-delay: 1.15s; }
+  .link-row:nth-child(24) { animation-delay: 1.25s; }
+  .link-row:nth-child(26) { animation-delay: 1.35s; }
+  .link-row:nth-child(28) { animation-delay: 1.45s; }
+  .link-row:nth-child(30) { animation-delay: 1.55s; }
+  .link-row:nth-child(32) { animation-delay: 1.65s; }
+  .link-row:nth-child(34) { animation-delay: 1.75s; }
+  .link-row:nth-child(36) { animation-delay: 1.85s; }
+  .link-row:nth-child(38) { animation-delay: 1.95s; }
+  .link-row:nth-child(40) { animation-delay: 2.05s; }
+</style>
+</head>
+<body>
+
+  <!-- 🔊 Hidden Background Audio (horror / hacker-style) -->
+  <!-- Note: audible autoplay may be blocked by some browsers until a user interacts with the page -->
+  <audio autoplay loop playsinline preload="auto" hidden>
+    <!-- Example royalty-free horror-ish sound (Pixabay). बदलना हो तो बताओ, मैं और links दे दूँगा -->
+    <source src="https://cdn.pixabay.com/download/audio/2023/01/15/audio_3bafba06ba.mp3" type="audio/mpeg">
+    <!-- Fallback text if audio not supported -->
+    आपका ब्राउज़र ऑडियो को सपोर्ट नहीं करता।
+  </audio>
+
+  <canvas id="matrix"></canvas>
+
+  <!-- 🔒 LOGIN -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-box">
+      <h2>🔐 ENTRY KEY</h2>
+      <input type="password" id="entryKey" placeholder="Enter Key">
+      <br>
+      <button class="login-btn" onclick="checkKey()">ENTER SYSTEM</button>
+      <div class="error" id="errorMsg">❌ Incorrect Access Key</div>
+    </div>
+  </div>
+
+  <!-- 💻 MAIN PAGE -->
+  <div class="container" id="mainPage">
+    <h1>💻 𝗦𝗬𝗦𝗧𝗘𝗠 𝗧𝗢𝗢𝗟𝗞𝗜𝗧 💻</h1>
+
+    <div id="links-container"></div>
+
+    <div class="update-line" id="updateLine">Next Update Coming Soon...</div>
+
+    <footer>⚡ SYSTEM HACKZ ⚡ — Matrix Edition © 2025</footer>
+  </div>
+
+  <div class="toast" id="toast">Link Copied Successfully ✅</div>
+
+<script>
+  // === HD Matrix BG ===
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  const letters = '01@#$%^&*+=-<>ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const fontSize = 16;
+  let columns = Math.floor(canvas.width / fontSize);
+  let drops = Array(Math.max(1, columns)).fill(1);
+
+  function drawMatrix() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#00ff77';
+    ctx.font = `600 ${fontSize}px 'Courier New', monospace`;
+
+    for (let i = 0; i < drops.length; i++) {
+      const text = letters[Math.floor(Math.random() * letters.length)];
+      const x = i * fontSize;
+      const y = drops[i] * fontSize;
+
+      // Add glow effect
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = '#00ff77';
+      ctx.fillText(text, x, y);
+      ctx.shadowBlur = 0;
+
+      if (y > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+  let matrixInterval = setInterval(drawMatrix, 40);
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+    columns = Math.floor(canvas.width / fontSize);
+    drops = Array(Math.floor(columns)).fill(1);
+  });
+
+  // === LOGIN ===
+  function checkKey() {
+    const key = document.getElementById('entryKey').value.trim();
+    const error = document.getElementById('errorMsg');
+    if (key === "25808555") {
+      document.getElementById('loginScreen').style.display = "none";
+      document.getElementById('mainPage').style.display = "block";
+
+      // Trigger animations after page load
+      setTimeout(() => {
+        document.querySelectorAll('.title, .link-row').forEach(el => {
+          el.style.animationPlayState = 'running';
+        });
+      }, 100);
+    } else {
+      error.style.display = "block";
+      setTimeout(() => error.style.display = "none", 2000);
+    }
+  }
+
+  // === COPY LINK ===
+  function copyLink(id) {
+    const text = document.getElementById(id).innerText;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showToast).catch(() => alert('Copy failed'));
+    } else {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      showToast();
+    }
+  }
+
+  function showToast() {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  // === TITLES + LINKS ===
+  const data = [
+    { title: "📸 𝐈𝐒𝐓𝐀𝐆𝐑𝐀𝐌 𝐏𝐇𝐈𝐒𝐇", link: "https://example.com/system" },
+    { title: "👥 𝐅𝐀𝐂𝐄𝐁𝐎𝐎𝐊 𝐏𝐇𝐈𝐒𝐇", link: "https://example.com/toolkit" },
+    { title: "📍 𝐋𝐎𝐂𝐀𝐓𝐈𝐎𝐍 𝐏𝐇𝐈𝐒𝐇", link: "https://example.com/network" },
+    { title: "📹 𝐂𝐀𝐌𝐄𝐑𝐀 𝐏𝐇𝐈𝐒𝐇", link: "https://example.com/database" },
+    { title: "👩 𝐆𝐈𝐑𝐋 𝐍𝐔𝐌𝐁𝐄𝐑 𝐏𝐇𝐈𝐒𝐇", link: "https://example.com/terminal" },
+    { title: "🔢 𝐍𝐔𝐌𝐁𝐄𝐑 𝐃𝐄𝐓𝐈𝐄𝐋𝐒 𝐏𝐇𝐈𝐒𝐇", link: "https://example.com/server" },
+    { title: "📱 𝐌𝐎𝐁𝐈𝐋𝐄 𝐃𝐄𝐓𝐄𝐈𝐋𝐒", link: "https://example.com/security" },
+    { title: "🦠 𝐕𝐀𝐑𝐔𝐒 𝐏𝐑𝐀𝐍𝐊", link: "https://example.com/api" },
+    { title: "👻 𝐒𝐍𝐀𝐏𝐂𝐇𝐀𝐓 𝐏𝐇𝐈𝐒𝐇", link: "https://example.com/admin" },
+    { title: "🔒 𝐋𝐎𝐂𝐊 𝐒𝐂𝐑𝐄𝐄𝐍 𝐏𝐇𝐈𝐒𝐇", link: "https://example.com/dashboard" },
+    { title: "🖼️ 𝐆𝐀𝐋𝐋𝐄𝐑𝐘 𝐇𝐀𝐂𝐊 𝐑𝐀𝐓", link: "https://example.com/backup" },
+    { title: "🗺️ 𝐋𝐎𝐂𝐀𝐓𝐈𝐎𝐍 𝐇𝐀𝐂𝐊 𝐑𝐀𝐓", link: "https://example.com/analytics" },
+    { title: "🔐 𝐎𝐓𝐏 𝐇𝐀𝐂𝐊 𝐑𝐀𝐓", link: "https://example.com/logs" },
+    { title: "🎥 𝐂𝐀𝐌𝐄𝐑𝐀 𝐇𝐀𝐂𝐊 𝐑𝐀𝐓", link: "https://example.com/files" },
+    { title: "📞 𝐂𝐀𝐋𝐋 𝐇𝐈𝐒𝐓𝐎𝐑𝐘 𝐇𝐀𝐂𝐊 𝐑𝐀𝐓", link: "https://example.com/scripts" },
+    { title: "🎮 𝐅𝐑𝐄𝐄 𝐅𝐈𝐑𝐄 𝐏𝐇𝐈𝐒𝐇", link: "https://example.com/users" },
+    { title: "🐀 𝐕𝐀𝐑𝐔𝐒 𝐑𝐀𝐓", link: "https://example.com/ai" },
+    { title: "🎤 𝐌𝐈𝐂𝐑𝐎 𝐏𝐇𝐎𝐍𝐄 𝐏𝐇𝐈𝐒𝐇", link: "https://example.com/monitor" },
+    { title: "📡 𝐋𝐈𝐕𝐄 𝐂𝐀𝐌𝐄𝐑𝐀 𝐇𝐀𝐂𝐊 𝐏𝐇𝐈𝐒𝐇", link: "https://example.com/tracer" },
+    { title: "📲 𝐌𝐎𝐁𝐈𝐋𝐄 𝐃𝐄𝐓𝐈𝐋𝐒 𝐑𝐀𝐓", link: "https://example.com/update" },
+  ];
+
+  const container = document.getElementById('links-container');
+  data.forEach((item, i) => {
+    container.innerHTML += `
+      <div class="title">${item.title}</div>
+      <div class="link-row">
+        <div class="link-text" id="link${i+1}">${item.link}</div>
+        <button class="copy-btn" onclick="copyLink('link${i+1}')">COPY 🔗</button>
+      </div>
+    `;
+  });
+
+  // === UPDATE LINE REFRESH ===
+  setInterval(() => {
+    const line = document.getElementById("updateLine");
+    line.style.animation = "none";
+    void line.offsetWidth;
+    line.style.animation = "glowHD 1.8s ease-in-out infinite, fadeInUp 1s ease-out 0.8s both";
+  }, 12000);
+</script>
+
+</body>
+</html>
